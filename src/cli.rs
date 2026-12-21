@@ -18,9 +18,9 @@ pub struct Cli {
     /// Input image path or URL
     pub input: Input,
 
-    /// Output image path (.png format)
-    #[arg(short, long)]
-    pub output: Option<PathBuf>,
+    /// Output image path (respect the extension)
+    #[arg(short, long, default_value = "output.png")]
+    pub output: PathBuf,
 
     /// Specify the absolute pixel offset
     #[arg(long, conflicts_with = "ratio")]

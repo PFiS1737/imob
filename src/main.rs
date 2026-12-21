@@ -16,7 +16,7 @@ use crate::{
     cli::Cli,
     gilbert::gilbert_curve,
     image::{decode_image, encode_png},
-    transform::{TransformMode, get_offset, transform_rgba},
+    transform::{get_offset, transform_rgba},
 };
 
 fn main() -> Result<()> {
@@ -31,23 +31,12 @@ fn main() -> Result<()> {
     let curve = gilbert_curve(width, height)?;
     let rgba = transform_rgba(rgba.as_raw(), &curve, offset, cli.mode)?;
 
-    let buffer = encode_png(rgba, width, height)?;
-    let output = cli.output.unwrap_or_else(|| {
-        cli.input.output_dir().join(format!(
-            "{}{}.png",
-            cli.input.stem(),
-            if cli.mode == TransformMode::Encrypt {
-                "_encrypted"
-            } else {
-                "_decrypted"
-            }
-        ))
-    });
+    let buffer = encode_png(rgba, width, height, &cli.output)?;
 
-    fs::write(&output, buffer)?;
+    fs::write(&cli.output, buffer)?;
 
     println!(" Input : {}", cli.input);
-    println!("Output : {}", output.display());
+    println!("Output : {}", cli.output.display());
     println!("  Size : {width}x{height}");
     println!("Offset : {offset}");
 

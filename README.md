@@ -11,10 +11,10 @@ Usage: imob [OPTIONS] <MODE> <INPUT>
 
 Arguments:
   <MODE>   Transform mode [possible values: encrypt, decrypt]
-  <INPUT>  Input image path
+  <INPUT>  Input image path or URL
 
 Options:
-  -o, --output <OUTPUT>  Output image path (.png format)
+  -o, --output <OUTPUT>  Output image path (respect the extension) [default: output.png]
       --offset <OFFSET>  Specify the absolute pixel offset
       --ratio <RATIO>    Specify the offset ratio of total pixels (0..=1)
   -h, --help             Print help

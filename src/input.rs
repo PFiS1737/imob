@@ -51,35 +51,4 @@ impl Input {
             },
         }
     }
-
-    pub fn stem(&self) -> String {
-        match self {
-            Input::File(p) => p
-                .file_stem()
-                .and_then(|v| v.to_str())
-                .unwrap_or("output")
-                .to_string(),
-            Input::Url(u) => u
-                .path_segments()
-                .and_then(|mut s| s.next_back())
-                .and_then(|seg| {
-                    PathBuf::from(seg)
-                        .file_stem()
-                        .and_then(|v| v.to_str())
-                        .map(str::to_string)
-                })
-                .unwrap_or_else(|| "output".to_string()),
-        }
-    }
-
-    pub fn output_dir(&self) -> PathBuf {
-        match self {
-            Input::File(p) => p
-                .parent()
-                .filter(|p| !p.as_os_str().is_empty())
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from(".")),
-            Input::Url(_) => PathBuf::from("."),
-        }
-    }
 }
