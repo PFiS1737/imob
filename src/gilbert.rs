@@ -2,73 +2,55 @@ use anyhow::Result;
 
 use crate::{transform::get_size, vec2::Vec2};
 
-struct Context<'a> {
-    width: u32,
-    height: u32,
-    coordinates: &'a mut Vec<u32>,
-}
+// Ref. https://github.com/jakubcerveny/gilbert/blob/master/gilbert2d.py
 
-/// The returned array maps curve order -> row-major pixel index.
-pub fn gilbert_curve(width: u32, height: u32) -> Result<Vec<u32>> {
+pub fn gilbert_curve(width: u32, height: u32) -> Result<Vec<Vec2>> {
     let total = get_size(width, height)?;
 
-    let mut coordinates = Vec::with_capacity(total);
-    let mut ctx = Context {
-        width,
-        height,
-        coordinates: &mut coordinates,
-    };
+    let mut out = Vec::with_capacity(total);
 
     if width >= height {
         generate2d(
+            &mut out,
             Vec2::new(0, 0),
             Vec2::new(width as i64, 0),
             Vec2::new(0, height as i64),
-            &mut ctx,
-        )?;
+        );
     } else {
         generate2d(
+            &mut out,
             Vec2::new(0, 0),
             Vec2::new(0, height as i64),
             Vec2::new(width as i64, 0),
-            &mut ctx,
-        )?;
+        );
     }
 
-    assert!(
-        ctx.coordinates.len() == total,
-        "Gilbert Curve coordinate count mismatch: expected {total}, got {}",
-        ctx.coordinates.len()
-    );
-
-    Ok(coordinates)
+    Ok(out)
 }
 
-fn generate2d(pos: Vec2, a: Vec2, b: Vec2, ctx: &mut Context) -> Result<()> {
+fn generate2d(out: &mut Vec<Vec2>, mut p: Vec2, a: Vec2, b: Vec2) {
     let w = a.abs_sum();
     let h = b.abs_sum();
+
     let da = a.signum();
     let db = b.signum();
 
     if h == 1 {
-        let mut p = pos;
         for _ in 0..w {
-            emit(p, ctx);
+            out.push(p);
             p += da;
         }
-        return Ok(());
+        return;
     }
 
     if w == 1 {
-        let mut p = pos;
         for _ in 0..h {
-            emit(p, ctx);
+            out.push(p);
             p += db;
         }
-        return Ok(());
+        return;
     }
 
-    // div_euclid matches JavaScript Math.floor for negative odd values.
     let mut a2 = a.div_euclid(2);
     let mut b2 = b.div_euclid(2);
 
@@ -76,28 +58,14 @@ fn generate2d(pos: Vec2, a: Vec2, b: Vec2, ctx: &mut Context) -> Result<()> {
         if a2.abs_sum() % 2 != 0 && w > 2 {
             a2 += da;
         }
-        generate2d(pos, a2, b, ctx)?;
-        generate2d(pos + a2, a - a2, b, ctx)?;
+        generate2d(out, p, a2, b);
+        generate2d(out, p + a2, a - a2, b);
     } else {
         if b2.abs_sum() % 2 != 0 && h > 2 {
             b2 += db;
         }
-        generate2d(pos, b2, a2, ctx)?;
-        generate2d(pos + b2, a, b - b2, ctx)?;
-        generate2d(pos + (a - da) + (b2 - db), -b2, -(a - a2), ctx)?;
+        generate2d(out, p, b2, a2);
+        generate2d(out, p + b2, a, b - b2);
+        generate2d(out, p + (a - da) + (b2 - db), -b2, -(a - a2));
     }
-
-    Ok(())
-}
-
-fn emit(pos: Vec2, ctx: &mut Context) {
-    assert!(
-        pos.x >= 0 && pos.y >= 0 && pos.x < ctx.width as i64 && pos.y < ctx.height as i64,
-        "Gilbert Curve generated out-of-bounds coordinate: ({}, {})",
-        pos.x,
-        pos.y
-    );
-
-    ctx.coordinates
-        .push((pos.y as u32) * ctx.width + pos.x as u32);
 }

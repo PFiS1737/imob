@@ -29,7 +29,7 @@ fn main() -> Result<()> {
 
     let offset = get_offset(width, height, cli.offset, cli.ratio)?;
     let curve = gilbert_curve(width, height)?;
-    let rgba = transform_rgba(rgba.as_raw(), &curve, offset, cli.mode)?;
+    let rgba = transform_rgba(rgba, &curve, offset, cli.mode)?;
 
     let buffer = encode_png(rgba, width, height, &cli.output)?;
 

@@ -2,6 +2,9 @@ use std::f64::consts::SQRT_5;
 
 use anyhow::{Result, anyhow, ensure};
 use clap::ValueEnum;
+use image::RgbaImage;
+
+use crate::vec2::Vec2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum TransformMode {
@@ -49,33 +52,33 @@ pub fn get_offset(
 }
 
 pub fn transform_rgba(
-    source: &[u8],
-    curve: &[u32],
+    src: RgbaImage,
+    curve: &[Vec2],
     offset: usize,
     mode: TransformMode,
 ) -> Result<Vec<u8>> {
+    let width = src.dimensions().0 as usize;
+    let src = src.into_raw();
+
     let total = curve.len();
 
-    let mut output = vec![0_u8; source.len()];
+    let mut out = vec![0_u8; src.len()];
 
-    // Encrypt: source[curve[i]] -> output[curve[i + offset]].
-    // Decrypt: source[curve[i + offset]] -> output[curve[i]].
     for i in 0..total {
-        let source_pixel = curve[match mode {
+        let src_coord = curve[match mode {
             TransformMode::Encrypt => i,
             TransformMode::Decrypt => (i + offset) % total,
-        }] as usize
-            * 4;
+        }];
+        let src_idx = (src_coord.y as usize * width + src_coord.x as usize) * 4;
 
-        let target_pixel = curve[match mode {
+        let out_coord = curve[match mode {
             TransformMode::Encrypt => (i + offset) % total,
             TransformMode::Decrypt => i,
-        }] as usize
-            * 4;
+        }];
+        let out_idx = (out_coord.y as usize * width + out_coord.x as usize) * 4;
 
-        output[target_pixel..target_pixel + 4]
-            .copy_from_slice(&source[source_pixel..source_pixel + 4]);
+        out[out_idx..out_idx + 4].copy_from_slice(&src[src_idx..src_idx + 4]);
     }
 
-    Ok(output)
+    Ok(out)
 }
