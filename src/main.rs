@@ -24,7 +24,7 @@ fn main() -> Result<()> {
 
     let buffer = cli.input.read()?;
 
-    let image = decode_image(&buffer)?;
+    let image = decode_image(buffer)?;
 
     let (width, height) = image.dimensions();
     let size = check_size(width, height)?;

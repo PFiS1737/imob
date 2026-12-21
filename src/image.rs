@@ -3,7 +3,7 @@ use std::{io::Cursor, path::Path};
 use anyhow::Result;
 use image::{DynamicImage, ImageFormat, ImageReader, RgbaImage};
 
-pub fn decode_image(file_buf: &[u8]) -> Result<RgbaImage> {
+pub fn decode_image(file_buf: Vec<u8>) -> Result<RgbaImage> {
     let img = ImageReader::new(Cursor::new(file_buf))
         .with_guessed_format()?
         .decode()?;
@@ -19,10 +19,14 @@ pub fn decode_image(file_buf: &[u8]) -> Result<RgbaImage> {
 }
 
 pub fn encode_png(img: RgbaImage, save_path: &Path) -> Result<Vec<u8>> {
-    let mut output = Cursor::new(Vec::new());
-    DynamicImage::ImageRgba8(img).write_to(&mut output, ImageFormat::from_path(save_path)?)?;
+    let mut out = Vec::new();
 
-    Ok(output.into_inner())
+    DynamicImage::ImageRgba8(img).write_to(
+        &mut Cursor::new(&mut out),
+        ImageFormat::from_path(save_path)?,
+    )?;
+
+    Ok(out)
 }
 
 fn is_16bit(img: &DynamicImage) -> bool {
