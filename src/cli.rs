@@ -26,7 +26,7 @@ pub struct Cli {
     #[arg(long, conflicts_with = "ratio")]
     pub offset: Option<usize>,
 
-    /// Specify the offset ratio of total pixels (0..=1)
+    /// Specify the offset ratio of total pixels (0 to 1)
     #[arg(long, conflicts_with = "offset", value_parser = parse_ratio)]
     pub ratio: Option<f64>,
 }
@@ -36,8 +36,8 @@ fn parse_ratio(value: &str) -> Result<f64, String> {
         .parse::<f64>()
         .map_err(|_| "not a valid number".to_owned())?;
 
-    if !ratio.is_finite() || !(0.0..=1.0).contains(&ratio) {
-        return Err("must be between 0 and 1".to_owned());
+    if !ratio.is_finite() || !(0.0..1.0).contains(&ratio) {
+        return Err("must be between 0 (inclusive) and 1 (exclusive)".to_owned());
     }
 
     Ok(ratio)

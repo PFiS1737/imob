@@ -39,7 +39,7 @@ pub fn get_offset(
 
     let offset = if let Some(offset) = offset {
         ensure!(
-            offset <= total,
+            offset < total,
             "Offset must be less than total pixels ({total})."
         );
         offset
