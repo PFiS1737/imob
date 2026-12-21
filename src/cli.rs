@@ -1,0 +1,57 @@
+use std::path::PathBuf;
+
+use clap::{
+    Parser,
+    builder::{Styles, styling::AnsiColor},
+};
+
+use crate::transform::TransformMode;
+
+#[derive(Parser)]
+#[command(name = env!("CARGO_BIN_NAME"), version, about, long_about = None)]
+#[command(arg_required_else_help = true)]
+#[command(styles = get_styles())]
+pub struct Cli {
+    /// Transform mode
+    pub mode: TransformMode,
+
+    /// Input image path
+    pub input: PathBuf,
+
+    /// Output image path (.png format)
+    #[arg(short, long)]
+    pub output: Option<PathBuf>,
+
+    /// Specify the absolute pixel offset
+    #[arg(long, conflicts_with = "ratio")]
+    pub offset: Option<usize>,
+
+    /// Specify the offset ratio of total pixels (0..=1)
+    #[arg(long, conflicts_with = "offset", value_parser = parse_ratio)]
+    pub ratio: Option<f64>,
+}
+
+fn parse_ratio(value: &str) -> Result<f64, String> {
+    let ratio = value
+        .parse::<f64>()
+        .map_err(|_| "not a valid number".to_owned())?;
+
+    if !ratio.is_finite() || !(0.0..=1.0).contains(&ratio) {
+        return Err("must be between 0 and 1".to_owned());
+    }
+
+    Ok(ratio)
+}
+
+fn get_styles() -> Styles {
+    Styles::styled()
+        .header(AnsiColor::Yellow.on_default().bold().underline())
+        .usage(AnsiColor::Yellow.on_default().bold().underline())
+        .valid(AnsiColor::Green.on_default().bold().underline())
+        .invalid(AnsiColor::Red.on_default().bold())
+        .placeholder(AnsiColor::White.on_default())
+        .error(AnsiColor::Red.on_default().bold())
+        .literal(AnsiColor::Green.on_default())
+        .context(AnsiColor::Cyan.on_default())
+        .context_value(AnsiColor::Magenta.on_default())
+}
