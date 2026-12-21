@@ -1,0 +1,13 @@
+[package]
+name = "imob"
+version = { workspace = true }
+edition = { workspace = true }
+description = "Library for image obfuscation using Gilbert Curve"
+homepage = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+image = { workspace = true }

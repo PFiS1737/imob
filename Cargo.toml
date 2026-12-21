@@ -1,14 +1,19 @@
-[package]
-name = "imob"
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
 version = "0.0.0"
 edition = "2024"
-description = "CLI for image obfuscation using Gilbert Curve"
+homepage = "https://github.cim/PFiS1737/imob#readme"
+repository = "https://github.cim/PFiS1737/imob"
 license = "MIT"
-publish = false
 
-[dependencies]
+[workspace.dependencies]
 anyhow = "1.0"
 clap = { version = "4.6", features = ["derive"] }
 image = "0.25"
 ureq = "3.6"
 url = "2.5"
+
+imob = { path = "crates/imob" }

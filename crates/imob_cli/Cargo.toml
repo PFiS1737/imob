@@ -1,0 +1,21 @@
+[package]
+name = "imob_cli"
+version = { workspace = true }
+edition = { workspace = true }
+description = "CLI for image obfuscation using Gilbert Curve"
+homepage = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+publish = false
+
+[[bin]]
+name = "imob"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }
+image = { workspace = true }
+imob = { workspace = true }
+ureq = { workspace = true }
+url = { workspace = true }

@@ -687,8 +687,17 @@ name = "imob"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "image",
+]
+
+[[package]]
+name = "imob_cli"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
  "clap",
  "image",
+ "imob",
  "ureq",
  "url",
 ]

@@ -1,8 +1,8 @@
 # imob
 
-CLI for **IM**age **OB**fuscation using Gilbert Curve.
+CLI and library for image obfuscation using the Gilbert Curve.
 
-## Usage
+## CLI usage
 
 ```text
 CLI for image obfuscation using Gilbert Curve
