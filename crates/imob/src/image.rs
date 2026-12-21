@@ -3,7 +3,7 @@ use std::io::Cursor;
 use anyhow::Result;
 use image::{DynamicImage, ImageFormat, ImageReader, RgbaImage};
 
-pub fn decode_image(file_buf: Vec<u8>) -> Result<RgbaImage> {
+pub fn decode_image(file_buf: &[u8]) -> Result<RgbaImage> {
     let img = ImageReader::new(Cursor::new(file_buf))
         .with_guessed_format()?
         .decode()?;
@@ -18,7 +18,7 @@ pub fn decode_image(file_buf: Vec<u8>) -> Result<RgbaImage> {
     Ok(img.to_rgba8())
 }
 
-pub fn encode_png(image: RgbaImage, format: ImageFormat) -> Result<Vec<u8>> {
+pub fn encode_image(image: RgbaImage, format: ImageFormat) -> Result<Vec<u8>> {
     let mut out = Vec::new();
 
     DynamicImage::ImageRgba8(image).write_to(&mut Cursor::new(&mut out), format)?;

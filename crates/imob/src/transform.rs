@@ -5,7 +5,7 @@ use image::{ImageFormat, RgbaImage};
 
 use crate::{
     gilbert::gilbert_curve,
-    image::{decode_image, encode_png},
+    image::{decode_image, encode_image},
     vec2::Vec2,
 };
 
@@ -23,7 +23,7 @@ pub struct TransformOptions {
     pub offset: Option<u32>,
 }
 
-pub fn transform(file_buf: Vec<u8>, options: TransformOptions) -> Result<(Vec<u8>, u32)> {
+pub fn transform(file_buf: &[u8], options: TransformOptions) -> Result<(Vec<u8>, u32)> {
     let image = decode_image(file_buf)?;
 
     let (width, height) = image.dimensions();
@@ -33,7 +33,7 @@ pub fn transform(file_buf: Vec<u8>, options: TransformOptions) -> Result<(Vec<u8
 
     let image = transform_rgba(&curve, image, offset, options.mode)?;
 
-    let buffer = encode_png(image, options.format)?;
+    let buffer = encode_image(image, options.format)?;
 
     Ok((buffer, offset))
 }

@@ -15,7 +15,7 @@ fn main() -> Result<()> {
 
     let buffer = cli.input.read()?;
 
-    let (buffer, offset) = transform(buffer, TransformOptions {
+    let (buffer, offset) = transform(&buffer, TransformOptions {
         mode: cli.mode.into(),
         format: ImageFormat::from_path(&cli.output)?,
         ratio: cli.ratio,
