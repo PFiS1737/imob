@@ -24,14 +24,14 @@ fn main() -> Result<()> {
 
     let buffer = cli.input.read()?;
 
-    let rgba = decode_image(&buffer)?;
-    let (width, height) = rgba.dimensions();
+    let image = decode_image(&buffer)?;
+    let (width, height) = image.dimensions();
 
     let offset = get_offset(width, height, cli.offset, cli.ratio)?;
     let curve = gilbert_curve(width, height)?;
-    let rgba = transform_rgba(rgba, &curve, offset, cli.mode)?;
+    let image = transform_rgba(&curve, image, offset, cli.mode)?;
 
-    let buffer = encode_png(rgba, width, height, &cli.output)?;
+    let buffer = encode_png(image, &cli.output)?;
 
     fs::write(&cli.output, buffer)?;
 

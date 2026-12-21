@@ -52,32 +52,25 @@ pub fn get_offset(
 }
 
 pub fn transform_rgba(
-    src: RgbaImage,
     curve: &[Vec2],
+    src: RgbaImage,
     offset: usize,
     mode: TransformMode,
-) -> Result<Vec<u8>> {
-    let width = src.dimensions().0 as usize;
-    let src = src.into_raw();
+) -> Result<RgbaImage> {
+    let (width, height) = src.dimensions();
 
-    let total = curve.len();
+    let mut out = RgbaImage::new(width, height);
 
-    let mut out = vec![0_u8; src.len()];
+    let len = curve.len();
+    for i in 0..len {
+        let (src_coord, out_coord) = match mode {
+            TransformMode::Encrypt => (curve[i], curve[(i + offset) % len]),
+            TransformMode::Decrypt => (curve[(i + offset) % len], curve[i]),
+        };
 
-    for i in 0..total {
-        let src_coord = curve[match mode {
-            TransformMode::Encrypt => i,
-            TransformMode::Decrypt => (i + offset) % total,
-        }];
-        let src_idx = (src_coord.y as usize * width + src_coord.x as usize) * 4;
+        let pixel = src.get_pixel(src_coord.x as u32, src_coord.y as u32);
 
-        let out_coord = curve[match mode {
-            TransformMode::Encrypt => (i + offset) % total,
-            TransformMode::Decrypt => i,
-        }];
-        let out_idx = (out_coord.y as usize * width + out_coord.x as usize) * 4;
-
-        out[out_idx..out_idx + 4].copy_from_slice(&src[src_idx..src_idx + 4]);
+        out.put_pixel(out_coord.x as u32, out_coord.y as u32, *pixel);
     }
 
     Ok(out)

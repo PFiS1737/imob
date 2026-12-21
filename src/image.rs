@@ -1,27 +1,36 @@
 use std::{io::Cursor, path::Path};
 
-use anyhow::{Result, anyhow};
-use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, RgbaImage};
+use anyhow::Result;
+use image::{DynamicImage, ImageFormat, ImageReader, RgbaImage};
 
-pub fn decode_image(buffer: &[u8]) -> Result<RgbaImage> {
-    let reader = ImageReader::new(Cursor::new(buffer)).with_guessed_format()?;
-    let mut decoder = reader.into_decoder()?;
-    let orientation = decoder.orientation()?;
+pub fn decode_image(file_buf: &[u8]) -> Result<RgbaImage> {
+    let img = ImageReader::new(Cursor::new(file_buf))
+        .with_guessed_format()?
+        .decode()?;
 
-    let mut image = DynamicImage::from_decoder(decoder)?;
-    image.apply_orientation(orientation);
+    if is_16bit(&img) {
+        eprintln!(
+            "warning: 16-bit image downgraded to 8-bit (format: {:?})",
+            img.color()
+        );
+    }
 
-    let rgba = image.to_rgba8();
-
-    Ok(rgba)
+    Ok(img.to_rgba8())
 }
 
-pub fn encode_png(rgba: Vec<u8>, width: u32, height: u32, save_path: &Path) -> Result<Vec<u8>> {
-    let image = RgbaImage::from_raw(width, height, rgba)
-        .ok_or_else(|| anyhow!("Failed to construct RGBA image buffer"))?;
-
+pub fn encode_png(img: RgbaImage, save_path: &Path) -> Result<Vec<u8>> {
     let mut output = Cursor::new(Vec::new());
-    DynamicImage::ImageRgba8(image).write_to(&mut output, ImageFormat::from_path(save_path)?)?;
+    DynamicImage::ImageRgba8(img).write_to(&mut output, ImageFormat::from_path(save_path)?)?;
 
     Ok(output.into_inner())
+}
+
+fn is_16bit(img: &DynamicImage) -> bool {
+    matches!(
+        img,
+        DynamicImage::ImageLuma16(_)
+            | DynamicImage::ImageLumaA16(_)
+            | DynamicImage::ImageRgb16(_)
+            | DynamicImage::ImageRgba16(_)
+    )
 }
