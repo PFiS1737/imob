@@ -16,7 +16,7 @@ use crate::{
     cli::Cli,
     gilbert::gilbert_curve,
     image::{decode_image, encode_png},
-    transform::{get_offset, transform_rgba},
+    transform::{check_size, get_offset, transform_rgba},
 };
 
 fn main() -> Result<()> {
@@ -25,10 +25,12 @@ fn main() -> Result<()> {
     let buffer = cli.input.read()?;
 
     let image = decode_image(&buffer)?;
-    let (width, height) = image.dimensions();
 
-    let offset = get_offset(width, height, cli.offset, cli.ratio)?;
+    let (width, height) = image.dimensions();
+    let size = check_size(width, height)?;
+    let offset = get_offset(size, cli.offset, cli.ratio)?;
     let curve = gilbert_curve(width, height)?;
+
     let image = transform_rgba(&curve, image, offset, cli.mode)?;
 
     let buffer = encode_png(image, &cli.output)?;

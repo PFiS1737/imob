@@ -16,36 +16,24 @@ pub enum TransformMode {
 
 const GOLDEN_RATIO_OFFSET: f64 = (SQRT_5 - 1.) / 2.;
 
-pub fn get_size(width: u32, height: u32) -> Result<usize> {
-    let total = (width as usize)
-        .checked_mul(height as usize)
+pub fn check_size(width: u32, height: u32) -> Result<u32> {
+    let size = width
+        .checked_mul(height)
         .ok_or_else(|| anyhow!("Pixel overflow: {width}x{height}"))?;
 
-    ensure!(
-        total > 0 && total <= u32::MAX as usize,
-        "Pixel overflow: {width}x{height}"
-    );
-
-    Ok(total)
+    Ok(size)
 }
 
-pub fn get_offset(
-    width: u32,
-    height: u32,
-    offset: Option<usize>,
-    ratio: Option<f64>,
-) -> Result<usize> {
-    let total = get_size(width, height)?;
-
+pub fn get_offset(size: u32, offset: Option<u32>, ratio: Option<f64>) -> Result<u32> {
     let offset = if let Some(offset) = offset {
         ensure!(
-            offset < total,
-            "Offset must be less than total pixels ({total})."
+            offset < size,
+            "Offset must be less than total pixels ({size})."
         );
         offset
     } else {
         let ratio = ratio.unwrap_or(GOLDEN_RATIO_OFFSET);
-        (ratio * total as f64).round() as usize
+        (ratio * size as f64).round() as u32
     };
 
     Ok(offset)
@@ -54,10 +42,11 @@ pub fn get_offset(
 pub fn transform_rgba(
     curve: &[Vec2],
     src: RgbaImage,
-    offset: usize,
+    offset: u32,
     mode: TransformMode,
 ) -> Result<RgbaImage> {
     let (width, height) = src.dimensions();
+    let offset = offset as usize;
 
     let mut out = RgbaImage::new(width, height);
 

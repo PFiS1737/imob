@@ -1,13 +1,11 @@
 use anyhow::Result;
 
-use crate::{transform::get_size, vec2::Vec2};
+use crate::vec2::Vec2;
 
 // Ref. https://github.com/jakubcerveny/gilbert/blob/master/gilbert2d.py
 
 pub fn gilbert_curve(width: u32, height: u32) -> Result<Vec<Vec2>> {
-    let total = get_size(width, height)?;
-
-    let mut out = Vec::with_capacity(total);
+    let mut out = Vec::with_capacity((width * height) as usize);
 
     if width >= height {
         generate2d(

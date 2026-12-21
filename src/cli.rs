@@ -24,7 +24,7 @@ pub struct Cli {
 
     /// Specify the absolute pixel offset
     #[arg(long, conflicts_with = "ratio")]
-    pub offset: Option<usize>,
+    pub offset: Option<u32>,
 
     /// Specify the offset ratio of total pixels (0 to 1)
     #[arg(long, conflicts_with = "offset", value_parser = parse_ratio)]
