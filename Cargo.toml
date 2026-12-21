@@ -10,3 +10,5 @@ publish = false
 anyhow = "1.0"
 clap = { version = "4.6", features = ["derive"] }
 image = "0.25"
+ureq = "3.6"
+url = "2.5"

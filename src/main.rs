@@ -3,13 +3,11 @@
 mod cli;
 mod gilbert;
 mod image;
+mod input;
 mod transform;
 mod vec2;
 
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::fs;
 
 use anyhow::Result;
 use clap::Parser;
@@ -24,7 +22,7 @@ use crate::{
 fn main() -> Result<()> {
     let cli = Cli::parse();
 
-    let buffer = fs::read(&cli.input)?;
+    let buffer = cli.input.read()?;
 
     let rgba = decode_image(&buffer)?;
     let (width, height) = rgba.dimensions();
@@ -34,34 +32,24 @@ fn main() -> Result<()> {
     let rgba = transform_rgba(rgba.as_raw(), &curve, offset, cli.mode)?;
 
     let buffer = encode_png(rgba, width, height)?;
-    let output = cli
-        .output
-        .unwrap_or_else(|| default_output_path(&cli.input, cli.mode));
+    let output = cli.output.unwrap_or_else(|| {
+        cli.input.output_dir().join(format!(
+            "{}{}.png",
+            cli.input.stem(),
+            if cli.mode == TransformMode::Encrypt {
+                "_encrypted"
+            } else {
+                "_decrypted"
+            }
+        ))
+    });
 
     fs::write(&output, buffer)?;
 
-    println!(" Input : {}", cli.input.display());
+    println!(" Input : {}", cli.input);
     println!("Output : {}", output.display());
     println!("  Size : {width}x{height}");
     println!("Offset : {offset}");
 
     Ok(())
-}
-
-fn default_output_path(input: &Path, mode: TransformMode) -> PathBuf {
-    let parent = input.parent().unwrap_or_else(|| Path::new(""));
-
-    let stem = input
-        .file_stem()
-        .and_then(|value| value.to_str())
-        .unwrap_or("output");
-
-    parent.join(format!(
-        "{stem}{}.png",
-        if mode == TransformMode::Encrypt {
-            "_encrypted"
-        } else {
-            "_decrypted"
-        }
-    ))
 }

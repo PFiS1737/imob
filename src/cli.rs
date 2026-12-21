@@ -5,7 +5,7 @@ use clap::{
     builder::{Styles, styling::AnsiColor},
 };
 
-use crate::transform::TransformMode;
+use crate::{input::Input, transform::TransformMode};
 
 #[derive(Parser)]
 #[command(name = env!("CARGO_BIN_NAME"), version, about, long_about = None)]
@@ -15,8 +15,8 @@ pub struct Cli {
     /// Transform mode
     pub mode: TransformMode,
 
-    /// Input image path
-    pub input: PathBuf,
+    /// Input image path or URL
+    pub input: Input,
 
     /// Output image path (.png format)
     #[arg(short, long)]
