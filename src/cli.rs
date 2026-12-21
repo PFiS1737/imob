@@ -1,11 +1,12 @@
 use std::path::PathBuf;
 
 use clap::{
-    Parser,
+    Parser, ValueEnum,
     builder::{Styles, styling::AnsiColor},
 };
+use imob::TransformMode;
 
-use crate::{input::Input, transform::TransformMode};
+use crate::input::Input;
 
 #[derive(Parser)]
 #[command(name = env!("CARGO_BIN_NAME"), version, about, long_about = None)]
@@ -13,7 +14,7 @@ use crate::{input::Input, transform::TransformMode};
 #[command(styles = get_styles())]
 pub struct Cli {
     /// Transform mode
-    pub mode: TransformMode,
+    pub mode: Mode,
 
     /// Input image path or URL
     pub input: Input,
@@ -29,6 +30,26 @@ pub struct Cli {
     /// Specify the offset ratio of total pixels (0 to 1)
     #[arg(long, conflicts_with = "offset", value_parser = parse_ratio)]
     pub ratio: Option<f64>,
+}
+
+#[derive(Clone, ValueEnum)]
+pub enum Mode {
+    /// Encrypt the image
+    #[value(aliases = ["enc", "e"])]
+    Encrypt,
+
+    /// Decrypt the image
+    #[value(aliases = ["dec", "d"])]
+    Decrypt,
+}
+
+impl From<Mode> for TransformMode {
+    fn from(value: Mode) -> Self {
+        match value {
+            Mode::Encrypt => TransformMode::Encrypt,
+            Mode::Decrypt => TransformMode::Decrypt,
+        }
+    }
 }
 
 fn parse_ratio(value: &str) -> Result<f64, String> {

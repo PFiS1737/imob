@@ -1,4 +1,4 @@
-use std::{io::Cursor, path::Path};
+use std::io::Cursor;
 
 use anyhow::Result;
 use image::{DynamicImage, ImageFormat, ImageReader, RgbaImage};
@@ -18,13 +18,10 @@ pub fn decode_image(file_buf: Vec<u8>) -> Result<RgbaImage> {
     Ok(img.to_rgba8())
 }
 
-pub fn encode_png(img: RgbaImage, save_path: &Path) -> Result<Vec<u8>> {
+pub fn encode_png(image: RgbaImage, format: ImageFormat) -> Result<Vec<u8>> {
     let mut out = Vec::new();
 
-    DynamicImage::ImageRgba8(img).write_to(
-        &mut Cursor::new(&mut out),
-        ImageFormat::from_path(save_path)?,
-    )?;
+    DynamicImage::ImageRgba8(image).write_to(&mut Cursor::new(&mut out), format)?;
 
     Ok(out)
 }

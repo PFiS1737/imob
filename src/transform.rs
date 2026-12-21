@@ -1,45 +1,44 @@
 use std::f64::consts::SQRT_5;
 
 use anyhow::{Result, anyhow, ensure};
-use clap::ValueEnum;
-use image::RgbaImage;
+use image::{ImageFormat, RgbaImage};
 
-use crate::vec2::Vec2;
+use crate::{
+    gilbert::gilbert_curve,
+    image::{decode_image, encode_png},
+    vec2::Vec2,
+};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransformMode {
-    #[value(aliases = ["enc", "e"])]
     Encrypt,
-    #[value(aliases = ["dec", "d"])]
     Decrypt,
 }
 
-const GOLDEN_RATIO_OFFSET: f64 = (SQRT_5 - 1.) / 2.;
-
-pub fn check_size(width: u32, height: u32) -> Result<u32> {
-    let size = width
-        .checked_mul(height)
-        .ok_or_else(|| anyhow!("Pixel overflow: {width}x{height}"))?;
-
-    Ok(size)
+#[derive(Debug, Clone, Copy)]
+pub struct TransformOptions {
+    pub mode: TransformMode,
+    pub format: ImageFormat,
+    pub ratio: Option<f64>,
+    pub offset: Option<u32>,
 }
 
-pub fn get_offset(size: u32, offset: Option<u32>, ratio: Option<f64>) -> Result<u32> {
-    let offset = if let Some(offset) = offset {
-        ensure!(
-            offset < size,
-            "Offset must be less than total pixels ({size})."
-        );
-        offset
-    } else {
-        let ratio = ratio.unwrap_or(GOLDEN_RATIO_OFFSET);
-        (ratio * size as f64).round() as u32
-    };
+pub fn transform(file_buf: Vec<u8>, options: TransformOptions) -> Result<(Vec<u8>, u32)> {
+    let image = decode_image(file_buf)?;
 
-    Ok(offset)
+    let (width, height) = image.dimensions();
+    let size = check_size(width, height)?;
+    let offset = get_offset(size, options.offset, options.ratio)?;
+    let curve = gilbert_curve(width, height)?;
+
+    let image = transform_rgba(&curve, image, offset, options.mode)?;
+
+    let buffer = encode_png(image, options.format)?;
+
+    Ok((buffer, offset))
 }
 
-pub fn transform_rgba(
+fn transform_rgba(
     curve: &[Vec2],
     src: RgbaImage,
     offset: u32,
@@ -63,4 +62,29 @@ pub fn transform_rgba(
     }
 
     Ok(out)
+}
+
+fn check_size(width: u32, height: u32) -> Result<u32> {
+    let size = width
+        .checked_mul(height)
+        .ok_or_else(|| anyhow!("Pixel overflow: {width}x{height}"))?;
+
+    Ok(size)
+}
+
+const GOLDEN_RATIO_OFFSET: f64 = (SQRT_5 - 1.) / 2.;
+
+fn get_offset(size: u32, offset: Option<u32>, ratio: Option<f64>) -> Result<u32> {
+    let offset = if let Some(offset) = offset {
+        ensure!(
+            offset < size,
+            "Offset must be less than total pixels ({size})."
+        );
+        offset
+    } else {
+        let ratio = ratio.unwrap_or(GOLDEN_RATIO_OFFSET);
+        (ratio * size as f64).round() as u32
+    };
+
+    Ok(offset)
 }
