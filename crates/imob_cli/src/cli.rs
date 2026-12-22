@@ -4,7 +4,7 @@ use clap::{
     Parser, ValueEnum,
     builder::{Styles, styling::AnsiColor},
 };
-use imob::TransformMode;
+use imob::{backends::GilbertOffset, types::TransformMode};
 
 use crate::input::Input;
 
@@ -19,16 +19,20 @@ pub struct Cli {
     /// Input image path or URL
     pub input: Input,
 
+    /// Backend to use for the transformation
+    #[arg(short, long, default_value = "gilbert")]
+    pub backend: Backend,
+
     /// Output image path (respect the extension)
     #[arg(short, long, default_value = "output.png")]
     pub output: PathBuf,
 
     /// Specify the absolute pixel offset
     #[arg(long, conflicts_with = "ratio")]
-    pub offset: Option<u32>,
+    pub offset: Option<usize>,
 
     /// Specify the offset ratio of total pixels (0 to 1)
-    #[arg(long, conflicts_with = "offset", value_parser = parse_ratio)]
+    #[arg(long, conflicts_with = "offset")]
     pub ratio: Option<f64>,
 }
 
@@ -43,6 +47,12 @@ pub enum Mode {
     Decrypt,
 }
 
+#[derive(Clone, ValueEnum)]
+pub enum Backend {
+    /// Gilbert curve transformation
+    Gilbert,
+}
+
 impl From<Mode> for TransformMode {
     fn from(value: Mode) -> Self {
         match value {
@@ -52,16 +62,13 @@ impl From<Mode> for TransformMode {
     }
 }
 
-fn parse_ratio(value: &str) -> Result<f64, String> {
-    let ratio = value
-        .parse::<f64>()
-        .map_err(|_| "not a valid number".to_owned())?;
-
-    if !ratio.is_finite() || !(0.0..1.0).contains(&ratio) {
-        return Err("must be between 0 (inclusive) and 1 (exclusive)".to_owned());
+impl From<&Cli> for Option<GilbertOffset> {
+    fn from(value: &Cli) -> Self {
+        value
+            .offset
+            .map(GilbertOffset::Pixels)
+            .or_else(|| value.ratio.map(GilbertOffset::Ratio))
     }
-
-    Ok(ratio)
 }
 
 fn get_styles() -> Styles {
