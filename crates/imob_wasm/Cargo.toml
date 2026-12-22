@@ -1,0 +1,23 @@
+[package]
+name = "imob_wasm"
+version = { workspace = true }
+edition = { workspace = true }
+description = "WebAssembly bindings for imob"
+homepage = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+image = { workspace = true }
+imob = { workspace = true, default-features = false, features = ["wasm"] }
+serde = { workspace = true }
+
+js-sys = "0.3"
+serde_bytes = "0.11.19"
+serde-wasm-bindgen = "0.6.5"
+tsify = "0.5.8"
+wasm-bindgen = "0.2"

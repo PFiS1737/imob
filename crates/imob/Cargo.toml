@@ -11,3 +11,7 @@ publish = false
 [dependencies]
 anyhow = { workspace = true }
 image = { workspace = true }
+
+[features]
+default = ["image/default"]
+wasm = ["image/bmp", "image/gif", "image/jpeg", "image/png", "image/webp"]
