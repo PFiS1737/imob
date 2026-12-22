@@ -1,9 +1,10 @@
 mod gilbert;
+mod shuffle;
 
 use anyhow::Result;
 use image::RgbaImage;
 
-pub use crate::backends::gilbert::*;
+pub use self::{gilbert::*, shuffle::*};
 use crate::types::TransformMode;
 
 pub trait TransformBackend {

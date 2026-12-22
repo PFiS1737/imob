@@ -4,7 +4,7 @@ use clap::{
     Parser, ValueEnum,
     builder::{Styles, styling::AnsiColor},
 };
-use imob::{backends::GilbertOffset, types::TransformMode};
+use imob::types::TransformMode;
 
 use crate::input::Input;
 
@@ -20,7 +20,12 @@ pub struct Cli {
     pub input: Input,
 
     /// Backend to use for the transformation
-    #[arg(short, long, default_value = "gilbert")]
+    #[arg(
+        short,
+        long,
+        default_value = "gilbert",
+        requires_if("shuffle", "password")
+    )]
     pub backend: Backend,
 
     /// Output image path (respect the extension)
@@ -34,6 +39,14 @@ pub struct Cli {
     /// Specify the offset ratio of total pixels (0 to 1)
     #[arg(long, conflicts_with = "offset")]
     pub ratio: Option<f64>,
+
+    /// Password used to generate the block permutation
+    #[arg(long)]
+    pub password: Option<String>,
+
+    /// Size of each square block in pixels
+    #[arg(long, default_value_t = 8)]
+    pub block_size: u32,
 }
 
 #[derive(Clone, ValueEnum)]
@@ -51,6 +64,8 @@ pub enum Mode {
 pub enum Backend {
     /// Gilbert curve transformation
     Gilbert,
+    /// Shuffle transformation
+    Shuffle,
 }
 
 impl From<Mode> for TransformMode {
@@ -59,15 +74,6 @@ impl From<Mode> for TransformMode {
             Mode::Encrypt => TransformMode::Encrypt,
             Mode::Decrypt => TransformMode::Decrypt,
         }
-    }
-}
-
-impl From<&Cli> for Option<GilbertOffset> {
-    fn from(value: &Cli) -> Self {
-        value
-            .offset
-            .map(GilbertOffset::Pixels)
-            .or_else(|| value.ratio.map(GilbertOffset::Ratio))
     }
 }
 

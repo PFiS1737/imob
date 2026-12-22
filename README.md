@@ -21,6 +21,15 @@ Arguments:
           Input image path or URL
 
 Options:
+  -b, --backend <BACKEND>
+          Backend to use for the transformation
+
+          Possible values:
+          - gilbert: Gilbert curve transformation
+          - shuffle: Shuffle transformation
+
+          [default: gilbert]
+
   -o, --output <OUTPUT>
           Output image path (respect the extension)
 
@@ -31,6 +40,14 @@ Options:
 
       --ratio <RATIO>
           Specify the offset ratio of total pixels (0 to 1)
+
+      --password <PASSWORD>
+          Password used to generate the block permutation
+
+      --block-size <BLOCK_SIZE>
+          Size of each square block in pixels
+
+          [default: 8]
 
   -h, --help
           Print help (see a summary with '-h')

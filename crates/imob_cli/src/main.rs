@@ -7,7 +7,7 @@ use anyhow::Result;
 use clap::Parser;
 use image::ImageFormat;
 use imob::{
-    backends::{Gilbert, TransformBackend},
+    backends::{Gilbert, GilbertOffset, Shuffle, TransformBackend},
     transform,
 };
 
@@ -19,7 +19,12 @@ fn main() -> Result<()> {
     let buffer = cli.input.read()?;
 
     let mut backend: Box<dyn TransformBackend> = match cli.backend {
-        Backend::Gilbert => Box::new(Gilbert::new((&cli).into())),
+        Backend::Gilbert => Box::new(Gilbert::new(
+            cli.offset
+                .map(GilbertOffset::Pixels)
+                .or_else(|| cli.ratio.map(GilbertOffset::Ratio)),
+        )),
+        Backend::Shuffle => Box::new(Shuffle::new(cli.password.unwrap(), Some(cli.block_size))),
     };
 
     let buffer = transform(

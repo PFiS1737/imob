@@ -1,6 +1,6 @@
 use image::ImageFormat;
 use imob::{
-    backends::{Gilbert, GilbertOffset, TransformBackend},
+    backends::{Gilbert, GilbertOffset, Shuffle, TransformBackend},
     types::TransformMode,
 };
 use js_sys::Uint8Array;
@@ -67,6 +67,11 @@ pub enum Backend {
         #[serde(default)]
         ratio: Option<f64>,
     },
+    Shuffle {
+        password: String,
+        #[serde(default)]
+        block_size: Option<u32>,
+    },
 }
 
 impl Default for Backend {
@@ -100,6 +105,10 @@ pub fn transform(
                 .map(GilbertOffset::Pixels)
                 .or_else(|| ratio.map(GilbertOffset::Ratio)),
         )),
+        Backend::Shuffle {
+            password,
+            block_size,
+        } => Box::new(Shuffle::new(password, block_size)),
     };
 
     let output = imob::transform(
