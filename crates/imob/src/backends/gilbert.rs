@@ -1,9 +1,12 @@
 use std::f64::consts::SQRT_5;
 
-use anyhow::{Result, anyhow, ensure};
+use anyhow::{Context as _, Result, anyhow, ensure};
 use image::RgbaImage;
 
 use crate::{backends::TransformBackend, types::TransformMode, vec2::Vec2};
+
+// NOTE: Ref. https://github.com/jakubcerveny/gilbert/blob/master/gilbert2d.py
+//            https://xfqtphx.netlify.app/
 
 const GOLDEN_RATIO_OFFSET: f64 = (SQRT_5 - 1.) / 2.;
 
@@ -49,12 +52,12 @@ impl TransformBackend for Gilbert {
             return Ok(());
         }
 
-        let size = width
-            .checked_mul(height)
-            .ok_or_else(|| anyhow!("pixel overflow: {width}x{height}"))?
-            as usize;
+        ensure!(width > 0 && height > 0, "empty image");
 
-        ensure!(size > 0, "image must have at least one pixel.");
+        let count = width
+            .checked_mul(height)
+            .with_context(|| anyhow!("pixel count overflow: {width}x{height}"))?
+            as usize;
 
         let offset = match self.offset {
             GilbertOffset::Ratio(ratio) => {
@@ -62,29 +65,23 @@ impl TransformBackend for Gilbert {
                     ratio.is_finite() && (0.0..1.0).contains(&ratio),
                     "ratio must be between 0 (inclusive) and 1 (exclusive): {ratio}"
                 );
-                (ratio * size as f64).round() as usize
+                (ratio * count as f64).round() as usize
             },
             GilbertOffset::Pixels(pixels) => {
                 ensure!(
-                    pixels < size,
-                    "offset must be less than the number of pixels: {pixels} >= {size}"
+                    pixels < count,
+                    "offset must be less than the number of pixels: {pixels} >= {count}"
                 );
                 pixels
             },
         };
 
-        let curve = Vec::with_capacity(size);
-
-        let mut context = GilbertContext {
+        self.context = Some(GilbertContext {
             width,
             height,
             offset,
-            curve,
-        };
-
-        gilbert_curve(&mut context);
-
-        self.context = Some(context);
+            curve: gilbert_curve(count, width as i64, height as i64),
+        });
 
         Ok(())
     }
@@ -98,7 +95,7 @@ impl TransformBackend for Gilbert {
         } = self
             .context
             .as_ref()
-            .ok_or_else(|| anyhow!("Gilbert context not prepared."))?;
+            .with_context(|| anyhow!("context not prepared"))?;
 
         ensure!(
             image.dimensions() == (*width, *height),
@@ -123,26 +120,26 @@ impl TransformBackend for Gilbert {
     }
 }
 
-// Ref. https://github.com/jakubcerveny/gilbert/blob/master/gilbert2d.py
-
-fn gilbert_curve(ctx: &mut GilbertContext) {
-    let (width, height) = (ctx.width as i64, ctx.height as i64);
+fn gilbert_curve(length: usize, width: i64, height: i64) -> Vec<Vec2> {
+    let mut curve = Vec::with_capacity(length);
 
     if width >= height {
         generate2d(
-            &mut ctx.curve,
+            &mut curve,
             Vec2::new(0, 0),
             Vec2::new(width, 0),
             Vec2::new(0, height),
         );
     } else {
         generate2d(
-            &mut ctx.curve,
+            &mut curve,
             Vec2::new(0, 0),
             Vec2::new(0, height),
             Vec2::new(width, 0),
         );
     }
+
+    curve
 }
 
 fn generate2d(out: &mut Vec<Vec2>, mut p: Vec2, a: Vec2, b: Vec2) {
